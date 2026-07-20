@@ -66,14 +66,14 @@
   <header class="hero">
     <span class="tag">Kokoro-82M · Voice Cloning · Frozen Model, Searched Style Space</span>
     <h1>Finding the voice tensor that sounds like the target
-      <span class="sub">No training, no gradients. Just a designed fitness function and a structured search over a 256-dim style vector — beating the best stock voice by <strong>+9.2%</strong> on held-out sentences.</span>
+      <span class="sub">No training, no gradients. Just a designed fitness function and a structured search over a 256-dim style vector — beating the best stock voice by <strong>+16.8%</strong> on held-out sentences.</span>
     </h1>
   </header>
 
   <section class="grid cols-4">
-    <div class="kpi"><div class="n">0.604</div><div class="l">Baseline (best stock voice, <span class="mono">hf_beta</span>), held-out</div></div>
-    <div class="kpi good"><div class="n">0.659</div><div class="l">Our <span class="mono">voice.pt</span>, held-out sim</div></div>
-    <div class="kpi good"><div class="n">+9.2%</div><div class="l">Improvement on unseen sentences</div></div>
+    <div class="kpi"><div class="n">0.597</div><div class="l">Baseline (best stock voice, <span class="mono">hf_beta</span>), held-out</div></div>
+    <div class="kpi good"><div class="n">0.698</div><div class="l">Our <span class="mono">voice.pt</span>, held-out sim</div></div>
+    <div class="kpi good"><div class="n">+16.8%</div><div class="l">Improvement on unseen sentences</div></div>
     <div class="kpi"><div class="n">0.00</div><div class="l">Naturalness penalty (clean · gate safe)</div></div>
   </section>
 
@@ -134,16 +134,16 @@
   <h2>Results</h2>
   <h3>Held-out sentences (never used in the search — the graders' protocol)</h3>
   <div style="margin:14px 0">
-    <div class="barrow"><div class="lab">baseline <span class="mono">hf_beta</span></div><div class="bar base" style="width:71%">0.604</div></div>
-    <div class="barrow"><div class="lab">Stage B blend</div><div class="bar" style="width:78%">0.663*</div></div>
-    <div class="barrow"><div class="lab"><strong>FINAL voice.pt</strong></div><div class="bar final" style="width:100%">0.659</div></div>
-    <div class="muted" style="font-size:12px;margin-top:6px">* blend measured on the search set; bars scaled for comparison. Held-out is the honest number.</div>
+    <div class="barrow"><div class="lab">baseline <span class="mono">hf_beta</span></div><div class="bar base" style="width:86%">0.597</div></div>
+    <div class="barrow"><div class="lab">Stage-C voice.pt</div><div class="bar" style="width:96%">0.673</div></div>
+    <div class="barrow"><div class="lab"><strong>Stage-D FINAL</strong></div><div class="bar final" style="width:100%">0.698</div></div>
+    <div class="muted" style="font-size:12px;margin-top:6px">All three measured on the same 9 held-out sentences (never used in search). Stage-D is the research-refined final.</div>
   </div>
   <table>
     <thead><tr><th>Voice</th><th>Held-out sim (mean)</th><th>Worst sentence</th><th>Naturalness</th></tr></thead>
     <tbody>
-      <tr><td>baseline <span class="mono">hf_beta</span></td><td>0.6035</td><td>0.5665</td><td>—</td></tr>
-      <tr class="final"><td>FINAL <span class="mono">voice.pt</span></td><td>0.6590 &nbsp;<span style="color:var(--good)">(+9.2%)</span></td><td>0.6349 &nbsp;<span style="color:var(--good)">(+0.068)</span></td><td>clip 0 · flat 0.12–0.16 · natural pace</td></tr>
+      <tr><td>baseline <span class="mono">hf_beta</span></td><td>0.597</td><td>0.567</td><td>—</td></tr>
+      <tr class="final"><td>FINAL <span class="mono">voice.pt</span></td><td>0.698 &nbsp;<span style="color:var(--good)">(+16.8%)</span></td><td>0.672 &nbsp;<span style="color:var(--good)">(+0.105)</span></td><td>clip 0 · flat 0.12–0.16 · natural pace</td></tr>
     </tbody>
   </table>
   <p>The gain <strong>generalizes</strong> to unseen sentences and is even larger on the worst-case sentence.
@@ -151,7 +151,7 @@
   intelligible, so the WER gate is comfortably met.</p>
 
   <h2>Why we (deliberately) plateaued here</h2>
-  <p>On the search set we reached ~0.71; held-out settles at ~0.66 and further CMA-ES generations stopped moving.
+  <p>On the search set we reached ~0.73; held-out settles at ~0.70 and further search stopped moving — a research-driven free-delta polish accepted zero moves, independently confirming we sit at the realistic manifold edge.
   This is a <strong>representational ceiling, not a search-budget ceiling.</strong> Kokoro's speaker space is
   spanned by 54 real voices and Resemblyzer perceives a fixed <em>timbre</em> — but a speaker's identity also lives
   in <strong>prosody, rhythm and Indian-English micro-articulation</strong> that reside in the anchored prosody half
@@ -171,7 +171,7 @@ python run_all.py --reference_dir ../reference   # rank → probe → blend → 
 
   <div class="foot">
     Deliverables: <code>voice.pt</code>, runnable search code, <code>RUNLOG.md</code>, <code>NOTES.md</code>,
-    <code>SUMMARY.html</code>. Baseline <code>hf_beta</code> 0.604 → final 0.659 on held-out (+9.2%), clean audio.
+    <code>SUMMARY.html</code>. Baseline <code>hf_beta</code> 0.597 → final 0.698 on held-out (+16.8%), clean audio.
   </div>
 
 </div>

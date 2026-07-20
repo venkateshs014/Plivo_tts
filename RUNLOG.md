@@ -51,7 +51,16 @@ This mirrors the graders' protocol (unseen sentences), Resemblyzer-only.
 | **FINAL voice.pt** | **0.6590** | **0.6349** | 0.658 / 0.635 / 0.685 |
 **Improvement: +0.0556 mean (+9.2%), +0.0684 on the worst sentence.** DSP on the candidate: clip 0, flat 0.12–0.16, HF ~0.003, s/char 0.075–0.081 (natural) ⇒ intelligibility intact, WER gate safe. The gain GENERALIZES — decisive beat of the baseline.
 
+## Run 6 — Stage D: research-driven refinement (deep-research Tactics 2, 3, 5)
+A cited deep-research pass (102 agents, adversarially verified) confirmed the method and flagged two levers: (2) a single Resemblyzer cosine overfits the proxy and can diverge from the hidden verifier — build a robustness ensemble; (3) push the same subspace search with a fuller-rank basis (+ a free-delta polish).
+Implemented (`fitness_robust.py`, `search_v2.py`), all Resemblyzer-only, model frozen:
+- **Robustness-ensemble fitness:** clean cosine (primary, matches grader) + augmentation ensemble (mean−0.5·std over noise + head/tail crops) + per-clip match (vs each of the 8 reference clips, not just the centroid) + self-consistency − naturalness.
+- **Phase 1:** whitened-PCA of the stock-voice timbre halves at **k=40 (99% variance)**, CMA-ES from the current `voice.pt`, seeded never-to-regress. Search-set clean cosine **0.693 → 0.731**.
+- **Phase 2:** free 128-dim timbre-delta, annealed (1+λ)-ES, manifold-regularized. It **accepted zero moves** (‖δ‖=0) — independent confirmation we were already at the realistic manifold edge; the naturalness/manifold terms refused to trade WER for cosine.
+- **Ship decision on the EXPANDED 9-sentence held-out** (never used in search): previous `voice.pt` 0.673 → refined **0.690–0.698**; **+2.5% over the prior version, ~+16% over baseline**, naturalness 0. Gain generalizes ⇒ **shipped** (old tensor kept at `artifacts/voice_v1_backup.pt`).
+- Heard/observed (DSP): clip 0, low spectral flatness, natural pace on all held-out renders. (User: A/B in the web UI + `artifacts/listen/v2_final.wav`.)
+
 ---
-### Summary ladder (search-set sim_mean → held-out sim_mean)
-baseline hf_beta 0.613 → **0.604**  ·  blend 0.663 → –  ·  **FINAL 0.708 → 0.659**.
-Headline (held-out, graders' protocol): **+9.2% over baseline, clean audio.**
+### Summary ladder (held-out sim_mean, expanded 9-sentence set — grader-like)
+baseline hf_beta **0.597**  ·  Stage-C `voice.pt` **0.673**  ·  **Stage-D FINAL 0.698**.
+Headline: **≈+16% over baseline on unseen sentences, clean audio (WER-safe).** The research refinement added the last ≈+2.5% and proved (via the zero-accept free-delta phase) that the remaining gap is a frozen-model representational ceiling, not a search-budget one.

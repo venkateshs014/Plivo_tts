@@ -106,13 +106,22 @@ def main():
     selfsim = [cos(e, m) for e in embs]
     pw = [cos(embs[i], embs[j]) for i in range(len(embs)) for j in range(i + 1, len(embs))]
 
+    # canonical held-out numbers computed dynamically on the expanded set
+    def heldout(voice):
+        s = np.array([sim.similarity_to_target(synth.synthesize(t, voice), target)
+                      for t in tc.HELDOUT_EXT])
+        return float(s.mean()), float(s.min())
+    b_mean, b_min = heldout(base)
+    f_mean, f_min = heldout(final)
+
     metrics = {
-        "baseline": {"name": "hf_beta", "search_sim": 0.6126, "heldout_sim": 0.6035,
-                     "heldout_min": 0.5665},
+        "baseline": {"name": "hf_beta", "search_sim": 0.6126,
+                     "heldout_sim": round(b_mean, 4), "heldout_min": round(b_min, 4)},
         "final": {"search_sim": round(search_res["detail"]["sim_mean"], 4),
                   "search_min": round(search_res["detail"]["sim_min"], 4),
-                  "heldout_sim": 0.6590, "heldout_min": 0.6349, "nat_pen": 0.0},
-        "improvement_pct": round(100 * (0.6590 - 0.6035) / 0.6035, 1),
+                  "heldout_sim": round(f_mean, 4), "heldout_min": round(f_min, 4),
+                  "nat_pen": 0.0},
+        "improvement_pct": round(100 * (f_mean - b_mean) / b_mean, 1),
         "ranking": [{"name": r["name"], "sim": round(r["sim_mean"], 4),
                      "nat": round(r["nat_pen"], 3)} for r in ranking[:12]],
         "blend": {"weights": {k: round(v, 3) for k, v in blend_res["weights"].items()

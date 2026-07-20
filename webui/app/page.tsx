@@ -22,7 +22,7 @@ export default function Page() {
             Kokoro-82M · frozen model, searched voice space · Resemblyzer-only fitness · CPU.
           </p>
           <p className="font-mono text-xs">
-            baseline 0.604 → <span className="text-mint">0.659</span> held-out · +9.2%
+            baseline 0.597 → <span className="text-mint">0.698</span> held-out · +16.8%
           </p>
         </div>
       </footer>

@@ -2,17 +2,17 @@
   "baseline": {
     "name": "hf_beta",
     "search_sim": 0.6126,
-    "heldout_sim": 0.6035,
-    "heldout_min": 0.5665
+    "heldout_sim": 0.5973,
+    "heldout_min": 0.5511
   },
   "final": {
     "search_sim": 0.7084,
     "search_min": 0.7039,
-    "heldout_sim": 0.659,
-    "heldout_min": 0.6349,
+    "heldout_sim": 0.6978,
+    "heldout_min": 0.6718,
     "nat_pen": 0.0
   },
-  "improvement_pct": 9.2,
+  "improvement_pct": 16.8,
   "ranking": [
     {
       "name": "hf_beta",
@@ -126,20 +126,20 @@
     {
       "idx": 0,
       "text": "Let me check that for you and get right back to you.",
-      "baseline_sim": 0.6317026615142822,
-      "final_sim": 0.6508963108062744
+      "baseline_sim": 0.6310540437698364,
+      "final_sim": 0.669853150844574
     },
     {
       "idx": 1,
       "text": "The meeting has been moved to Thursday at four in the afternoon.",
-      "baseline_sim": 0.5490898489952087,
-      "final_sim": 0.6151894330978394
+      "baseline_sim": 0.6042194366455078,
+      "final_sim": 0.6695533394813538
     },
     {
       "idx": 2,
       "text": "Honestly, I did not expect the weather to change so quickly today.",
-      "baseline_sim": 0.6019845008850098,
-      "final_sim": 0.6820878982543945
+      "baseline_sim": 0.592258095741272,
+      "final_sim": 0.6925880312919617
     }
   ],
   "demo": [
