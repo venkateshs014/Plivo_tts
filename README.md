@@ -9,6 +9,37 @@ That is roughly a 16.8 percent improvement over the baseline, with clean and int
 
 There is also a live web app that runs the model in the browser, so anyone can type a sentence and hear it in the cloned voice, with no server.
 
+## Live demo
+
+> **Try it live:** https://plivo-cv8n6c20z-md23b028-9407s-projects.vercel.app
+
+Type any sentence and hear it spoken in the cloned voice, entirely in your browser, with no backend.
+
+![The web app front page](docs/front-page.png)
+
+---
+
+## How the problem is solved
+
+The core idea is to treat voice cloning as a search over a 256-dimensional style vector, not as training.
+The model never changes, and no gradients are used.
+Here is the whole solution in six steps.
+
+1. **Read the model, do not guess.**
+   We opened the frozen model's own source and learned two facts that shape everything: each sentence uses exactly one row of the `[510, 256]` tensor, and the 256 dimensions split into a timbre half and a prosody half.
+2. **Split the search.**
+   We search only the timbre half to change who the voice sounds like, and we keep the prosody half fixed so the words stay intelligible and the word-error gate is never at risk.
+3. **Start from real voices.**
+   We rank all 54 stock voices, pick the best as a baseline, then search a weighted blend of the top few, which stays intelligible for free because every candidate is a genuine mix of real voices.
+4. **Refine with a gradient-free optimizer.**
+   Starting from the blend, a CMA-ES search moves the timbre along real voice-variation directions, applied as one coherent shift across all rows so the gain holds on sentences of any length.
+5. **Guide it with a fitness that cannot be gamed.**
+   The score rewards speaker similarity but also punishes raspiness and rewards robustness under noise and cropping, so the search never drifts into audio that fools the metric but sounds bad.
+6. **Verify honestly and ship the winner.**
+   Every candidate is judged on held-out sentences it never saw during the search, and only a genuine improvement is kept.
+
+The result beats the best stock voice by about 16.8 percent on unseen sentences, keeps the audio clean, and runs live in the browser.
+
 ---
 
 ## Table of contents
