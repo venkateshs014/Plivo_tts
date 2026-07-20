@@ -1,0 +1,19 @@
+# Python env / caches
+.venv/
+**/__pycache__/
+*.pyc
+
+# Node / Next (web UI)
+webui/node_modules/
+webui/.next/
+webui/out/
+webui/.vercel/
+
+# Large model weight — 312 MB, exceeds GitHub's 100 MB limit.
+# Ship it with the handout kit, not via git (or use Git LFS).
+kokoro_assets/kokoro-v1_0.pth
+
+# Run logs (the graded log is RUNLOG.md, kept) and OS/tooling cruft
+*.log
+.DS_Store
+.playwright-mcp/

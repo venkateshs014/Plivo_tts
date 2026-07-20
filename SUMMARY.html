@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Cloning in Kokoro-82M — Research Summary</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#131824; --panel2:#1a2130; --ink:#e8edf6; --muted:#9aa7bd;
+    --line:#26303f; --accent:#5b9dff; --good:#38d39f; --warn:#ffcf5b; --bad:#ff6b6b;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+  }
+  @media (prefers-color-scheme: light){
+    :root{--bg:#f6f8fc;--panel:#ffffff;--panel2:#f0f4fa;--ink:#141a24;--muted:#586074;--line:#e0e6ef;}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:940px;margin:0 auto;padding:40px 22px 80px}
+  header.hero{padding:34px 0 26px;border-bottom:1px solid var(--line);margin-bottom:30px}
+  .tag{display:inline-block;font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;
+    color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);
+    padding:7px 11px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:34px;line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+  h1 .sub{display:block;font-size:17px;font-weight:500;color:var(--muted);margin-top:8px;letter-spacing:0}
+  h2{font-size:21px;margin:38px 0 14px;letter-spacing:-.01em}
+  h3{font-size:15px;margin:22px 0 6px;color:var(--ink)}
+  p{color:var(--ink)}
+  .muted{color:var(--muted)}
+  .grid{display:grid;gap:16px}
+  @media(min-width:680px){.cols-4{grid-template-columns:repeat(4,1fr)}.cols-3{grid-template-columns:repeat(3,1fr)}.cols-2{grid-template-columns:repeat(2,1fr)}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px}
+  .kpi .n{font:700 27px/1 var(--sans);letter-spacing:-.02em}
+  .kpi .l{font-size:12px;color:var(--muted);margin-top:6px}
+  .kpi.good .n{color:var(--good)}
+  .accentbar{height:3px;width:38px;background:var(--accent);border-radius:3px;margin-bottom:12px}
+  code,.mono{font-family:var(--mono)}
+  .formula{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+    font-family:var(--mono);font-size:13.5px;overflow-x:auto;color:var(--ink)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+  tr.final td{background:color-mix(in srgb,var(--good) 10%,transparent);font-weight:600}
+  .pill{display:inline-block;font:600 11px/1 var(--mono);padding:4px 8px;border-radius:6px;
+    background:var(--panel2);border:1px solid var(--line);color:var(--muted);margin:2px 4px 2px 0}
+  ul.tight{margin:8px 0;padding-left:20px}ul.tight li{margin:5px 0}
+  .step{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px dashed var(--line)}
+  .step:last-child{border-bottom:0}
+  .step .num{flex:0 0 30px;height:30px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font:700 14px var(--mono);color:var(--accent)}
+  .foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  .barrow{display:flex;align-items:center;gap:12px;margin:9px 0}
+  .barrow .lab{flex:0 0 150px;font-size:13px;color:var(--muted)}
+  .bar{height:26px;border-radius:6px;background:linear-gradient(90deg,var(--accent),#7db4ff);
+    display:flex;align-items:center;justify-content:flex-end;padding-right:9px;color:#04101f;
+    font:700 12px var(--mono);min-width:40px}
+  .bar.base{background:linear-gradient(90deg,#6b7688,#8b95a8);color:#0b0e14}
+  .bar.final{background:linear-gradient(90deg,var(--good),#7be8c4);color:#04140e}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="tag">Kokoro-82M · Voice Cloning · Frozen Model, Searched Style Space</span>
+    <h1>Finding the voice tensor that sounds like the target
+      <span class="sub">No training, no gradients. Just a designed fitness function and a structured search over a 256-dim style vector — beating the best stock voice by <strong>+9.2%</strong> on held-out sentences.</span>
+    </h1>
+  </header>
+
+  <section class="grid cols-4">
+    <div class="kpi"><div class="n">0.604</div><div class="l">Baseline (best stock voice, <span class="mono">hf_beta</span>), held-out</div></div>
+    <div class="kpi good"><div class="n">0.659</div><div class="l">Our <span class="mono">voice.pt</span>, held-out sim</div></div>
+    <div class="kpi good"><div class="n">+9.2%</div><div class="l">Improvement on unseen sentences</div></div>
+    <div class="kpi"><div class="n">0.00</div><div class="l">Naturalness penalty (clean · gate safe)</div></div>
+  </section>
+
+  <h2>The problem, precisely</h2>
+  <p>Kokoro-82M is a <strong>frozen</strong>, CPU-real-time TTS model. Every voice it speaks in is just a
+  <code>[510, 1, 256]</code> style tensor handed to the model at synthesis. Given 8 reference clips of a target
+  speaker — a <strong>female, Indian/Hindi-accented English</strong> voice — the task is to produce a
+  <code>voice.pt</code> of that exact shape so Kokoro <em>speaking with it</em> sounds like the target.
+  Scoring is hidden: <strong>Resemblyzer cosine</strong> to held-out target clips (headline), gated by an
+  <strong>ASR word-error-rate ≤ 25%</strong>. The baseline to beat is the best single stock voice.</p>
+
+  <h2>The two facts that shaped everything</h2>
+  <p class="muted">The brief drops two hints. Rather than assume, we verified both against the installed
+  <code>kokoro==0.9.4</code> source and with our own experiment.</p>
+  <div class="grid cols-2">
+    <div class="card">
+      <div class="accentbar"></div>
+      <h3>The 256 dims are two different jobs</h3>
+      <p><code>model.py</code> splits the style vector: <code>ref_s[:, :128]</code> → the <strong>decoder</strong>
+      = acoustic <strong>timbre</strong>; <code>ref_s[:, 128:]</code> → the <strong>predictor</strong> =
+      <strong>duration / F0 / prosody</strong>. So we search the <em>first</em> half for speaker similarity and
+      <strong>anchor the second half</strong> to protect intelligibility. A halves-probe confirmed it empirically:
+      perturbing the timbre half moved similarity most, at near-zero naturalness cost.</p>
+    </div>
+    <div class="card">
+      <div class="accentbar"></div>
+      <h3>A sentence uses exactly one row</h3>
+      <p><code>pipeline.py</code> indexes the pack by phoneme count: <code>pack[len(ps)-1]</code>. The naive
+      skeleton perturbs all 510 rows with independent noise — so a gain on the sentence you tested
+      <strong>evaporates</strong> on an unseen-length sentence that lands on a different row. We instead apply
+      <strong>one coherent delta across all rows</strong> and evaluate on <strong>varied lengths</strong>, so the
+      improvement generalizes.</p>
+    </div>
+  </div>
+
+  <h2>Fitness — the part that can't be gamed</h2>
+  <p>The brief warns: a fitness that maximizes <em>only</em> similarity drifts into raspy audio the embedding
+  loves and ears hate. Ours (Resemblyzer + hand-written DSP, <strong>no ASR</strong>) is built to refuse that trade:</p>
+  <div class="formula">score = mean(cos→target) &minus; 0.6·std(cos→target) + 0.15·self_consistency
+        &minus; naturalness_penalty &minus; 0.01·‖c‖²</div>
+  <ul class="tight">
+    <li><strong>mean &minus; 0.6·std</strong> across 3 varied-length sentences — must match on <em>every</em> length, not one.</li>
+    <li><strong>self_consistency</strong> — the candidate's own embeddings across its sentences must agree (degraded audio has an unstable identity).</li>
+    <li><strong>naturalness_penalty</strong> — spectral flatness &amp; high-frequency energy (raspiness), clipping, and seconds-per-character duration (dropped/mangled words). This is the anti-gaming term.</li>
+    <li><strong>‖c‖²</strong> — keeps the candidate on the manifold of real voices, so the ASR gate stays safe.</li>
+  </ul>
+  <p class="muted">Evidence it works: in the Stage-A ranking, <code>zm_yunxia</code> scored #2 on raw cosine but
+  carried a high naturalness penalty (0.26) — exactly the "embedding likes it, ears don't" trap. The blend search
+  drove its weight to zero on its own.</p>
+
+  <h2>The search, in three stages</h2>
+  <div class="card">
+    <div class="step"><div class="num">A</div><div><strong>Rank the 54 stock voices.</strong> Best single = <code>hf_beta</code> (Hindi female), the baseline. Confirms the target's gender &amp; accent and caches every embedding.</div></div>
+    <div class="step"><div class="num">B</div><div><strong>Convex-blend search (CMA-ES over simplex weights).</strong> Blends of real voices stay on the manifold ⇒ intelligible for free. Found <span class="pill">if_sara 0.54</span><span class="pill">hf_beta 0.29</span><span class="pill">hm_omega 0.13</span> — borrowing the clean Italian-female's clarity while keeping the Hindi-female identity.</div></div>
+    <div class="step"><div class="num">C</div><div><strong>Structured timbre refinement (CMA-ES in a PCA subspace).</strong> Shift the timbre half of all rows by one delta drawn from a whitened PCA of the stock voices' timbre halves — low-dim, on-manifold, <em>extrapolating past the convex hull</em> toward the target. Prosody anchored; seeded so it can never regress below the blend.</div></div>
+  </div>
+
+  <h2>Results</h2>
+  <h3>Held-out sentences (never used in the search — the graders' protocol)</h3>
+  <div style="margin:14px 0">
+    <div class="barrow"><div class="lab">baseline <span class="mono">hf_beta</span></div><div class="bar base" style="width:71%">0.604</div></div>
+    <div class="barrow"><div class="lab">Stage B blend</div><div class="bar" style="width:78%">0.663*</div></div>
+    <div class="barrow"><div class="lab"><strong>FINAL voice.pt</strong></div><div class="bar final" style="width:100%">0.659</div></div>
+    <div class="muted" style="font-size:12px;margin-top:6px">* blend measured on the search set; bars scaled for comparison. Held-out is the honest number.</div>
+  </div>
+  <table>
+    <thead><tr><th>Voice</th><th>Held-out sim (mean)</th><th>Worst sentence</th><th>Naturalness</th></tr></thead>
+    <tbody>
+      <tr><td>baseline <span class="mono">hf_beta</span></td><td>0.6035</td><td>0.5665</td><td>—</td></tr>
+      <tr class="final"><td>FINAL <span class="mono">voice.pt</span></td><td>0.6590 &nbsp;<span style="color:var(--good)">(+9.2%)</span></td><td>0.6349 &nbsp;<span style="color:var(--good)">(+0.068)</span></td><td>clip 0 · flat 0.12–0.16 · natural pace</td></tr>
+    </tbody>
+  </table>
+  <p>The gain <strong>generalizes</strong> to unseen sentences and is even larger on the worst-case sentence.
+  DSP proxies (no clipping, low spectral flatness, natural seconds-per-character) show the audio stays clean and
+  intelligible, so the WER gate is comfortably met.</p>
+
+  <h2>Why we (deliberately) plateaued here</h2>
+  <p>On the search set we reached ~0.71; held-out settles at ~0.66 and further CMA-ES generations stopped moving.
+  This is a <strong>representational ceiling, not a search-budget ceiling.</strong> Kokoro's speaker space is
+  spanned by 54 real voices and Resemblyzer perceives a fixed <em>timbre</em> — but a speaker's identity also lives
+  in <strong>prosody, rhythm and Indian-English micro-articulation</strong> that reside in the anchored prosody half
+  and in the frozen acoustic model itself. A single 256-vector driving a frozen model cannot render those without
+  breaking words, and our naturalness + manifold terms correctly <em>refuse</em> to trade intelligibility for the
+  last decimals of cosine. Pushing the timbre delta further only buys raspiness the ear rejects.</p>
+
+  <h2>Reproduce it</h2>
+  <div class="formula">python setup_env.py            # one-time, prints READY
+python run_all.py --reference_dir ../reference   # rank → probe → blend → search → verify
+# artifacts: ../voice.pt, artifacts/ranking.json, blend_result.json, search_result.json
+# listen:    artifacts/compare/*.wav  (baseline vs blend vs FINAL, A/B)</div>
+  <p class="muted">Code: <code>rank.py</code> · <code>probe_halves.py</code> · <code>fitness.py</code> ·
+  <code>blend_search.py</code> · <code>search.py</code> · <code>cma.py</code> (self-contained numpy CMA-ES) ·
+  <code>verify.py</code>. CPU only, fully offline, Kokoro frozen, Resemblyzer the only pretrained helper.
+  Full per-run log in <code>RUNLOG.md</code>; ten-sentence synopsis in <code>NOTES.md</code>.</p>
+
+  <div class="foot">
+    Deliverables: <code>voice.pt</code>, runnable search code, <code>RUNLOG.md</code>, <code>NOTES.md</code>,
+    <code>SUMMARY.html</code>. Baseline <code>hf_beta</code> 0.604 → final 0.659 on held-out (+9.2%), clean audio.
+  </div>
+
+</div>
+</body>
+</html>

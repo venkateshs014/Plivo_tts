@@ -1,0 +1,197 @@
+{
+  "baseline": {
+    "name": "hf_beta",
+    "search_sim": 0.6126,
+    "heldout_sim": 0.6035,
+    "heldout_min": 0.5665
+  },
+  "final": {
+    "search_sim": 0.7084,
+    "search_min": 0.7039,
+    "heldout_sim": 0.659,
+    "heldout_min": 0.6349,
+    "nat_pen": 0.0
+  },
+  "improvement_pct": 9.2,
+  "ranking": [
+    {
+      "name": "hf_beta",
+      "sim": 0.6126,
+      "nat": 0.121
+    },
+    {
+      "name": "zm_yunxia",
+      "sim": 0.5973,
+      "nat": 0.264
+    },
+    {
+      "name": "if_sara",
+      "sim": 0.5929,
+      "nat": 0.0
+    },
+    {
+      "name": "af_nova",
+      "sim": 0.5904,
+      "nat": 0.0
+    },
+    {
+      "name": "hm_omega",
+      "sim": 0.5632,
+      "nat": 0.052
+    },
+    {
+      "name": "bf_lily",
+      "sim": 0.5579,
+      "nat": 0.0
+    },
+    {
+      "name": "zf_xiaobei",
+      "sim": 0.5525,
+      "nat": 0.201
+    },
+    {
+      "name": "zf_xiaoni",
+      "sim": 0.549,
+      "nat": 0.281
+    },
+    {
+      "name": "ef_dora",
+      "sim": 0.5478,
+      "nat": 0.0
+    },
+    {
+      "name": "af_sky",
+      "sim": 0.5473,
+      "nat": 0.0
+    },
+    {
+      "name": "ff_siwis",
+      "sim": 0.5461,
+      "nat": 0.0
+    },
+    {
+      "name": "am_fenrir",
+      "sim": 0.5443,
+      "nat": 0.063
+    }
+  ],
+  "blend": {
+    "weights": {
+      "hf_beta": 0.293,
+      "if_sara": 0.542,
+      "hm_omega": 0.129
+    },
+    "sim_mean": 0.6634
+  },
+  "convergence": [
+    0.763,
+    0.7787,
+    0.7957,
+    0.7963,
+    0.7963,
+    0.8025,
+    0.8025,
+    0.8025,
+    0.8061,
+    0.8061,
+    0.8061,
+    0.8061,
+    0.8061,
+    0.8061,
+    0.8061,
+    0.8061,
+    0.8061,
+    0.8061,
+    0.8094,
+    0.8103,
+    0.8115,
+    0.8115,
+    0.8185,
+    0.8185,
+    0.8185,
+    0.8185,
+    0.8185,
+    0.819,
+    0.819,
+    0.8204
+  ],
+  "pca_cumvar": 0.861,
+  "ceiling": {
+    "self_sim_mean": 0.9364,
+    "self_sim_min": 0.8664,
+    "intra_pairwise_mean": 0.8592,
+    "intra_pairwise_min": 0.7695
+  },
+  "ab": [
+    {
+      "idx": 0,
+      "text": "Let me check that for you and get right back to you.",
+      "baseline_sim": 0.6317026615142822,
+      "final_sim": 0.6508963108062744
+    },
+    {
+      "idx": 1,
+      "text": "The meeting has been moved to Thursday at four in the afternoon.",
+      "baseline_sim": 0.5490898489952087,
+      "final_sim": 0.6151894330978394
+    },
+    {
+      "idx": 2,
+      "text": "Honestly, I did not expect the weather to change so quickly today.",
+      "baseline_sim": 0.6019845008850098,
+      "final_sim": 0.6820878982543945
+    }
+  ],
+  "demo": [
+    {
+      "idx": 0,
+      "text": "Hi there, thanks for waiting. How can I help you today?",
+      "file": "audio/demo/demo0.wav"
+    },
+    {
+      "idx": 1,
+      "text": "Your order has been confirmed and will arrive on Saturday morning.",
+      "file": "audio/demo/demo1.wav"
+    },
+    {
+      "idx": 2,
+      "text": "Could you please read out the last four digits of your reference number?",
+      "file": "audio/demo/demo2.wav"
+    },
+    {
+      "idx": 3,
+      "text": "I grew up in a small town, but I have lived in the city for years now.",
+      "file": "audio/demo/demo3.wav"
+    },
+    {
+      "idx": 4,
+      "text": "Let me check that for you and get right back to you.",
+      "file": "audio/demo/demo4.wav"
+    },
+    {
+      "idx": 5,
+      "text": "Honestly, the best part of the trip was the food.",
+      "file": "audio/demo/demo5.wav"
+    },
+    {
+      "idx": 6,
+      "text": "We can reschedule your appointment to Tuesday afternoon if that works.",
+      "file": "audio/demo/demo6.wav"
+    },
+    {
+      "idx": 7,
+      "text": "Thank you so much for your help today, I really appreciate it.",
+      "file": "audio/demo/demo7.wav"
+    }
+  ],
+  "reference_clips": [
+    "audio/reference/01.wav",
+    "audio/reference/02.wav",
+    "audio/reference/03.wav",
+    "audio/reference/04.wav",
+    "audio/reference/05.wav",
+    "audio/reference/06.wav",
+    "audio/reference/07.wav",
+    "audio/reference/08.wav"
+  ]
+}
