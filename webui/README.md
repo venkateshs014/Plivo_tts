@@ -1,17 +1,17 @@
-# Kokoro VoiceClone — Live Studio (web UI)
+# Kokoro VoiceClone - Live Studio (web UI)
 
 A modern, animated showcase for the Kokoro-82M voice-cloning result.
 It synthesizes speech **in the evaluator's browser** (Kokoro-82M compiled to
 WebAssembly via [kokoro-js](https://www.npmjs.com/package/kokoro-js) /
-Transformers.js) using **our searched `voice.pt` style tensor** — no server,
+Transformers.js) using **our searched `voice.pt` style tensor** - no server,
 no backend, deploys as a static site on Vercel.
 
 ## What it shows
-- **Live Voice Studio** — type any sentence, hear it in the cloned voice (or the
+- **Live Voice Studio** - type any sentence, hear it in the cloned voice (or the
   blend / baseline), fully client-side.
-- **A/B/C listening** — real target clips vs baseline stock voice vs our clone on
+- **A/B/C listening** - real target clips vs baseline stock voice vs our clone on
   held-out sentences, with the verified Resemblyzer cosine scores.
-- **Research story** — animated: the 54-voice ranking, the 128-dim timbre/prosody
+- **Research story** - animated: the 54-voice ranking, the 128-dim timbre/prosody
   split, the blend weights, the CMA-ES convergence curve, and the plateau/ceiling
   analysis.
 
@@ -40,7 +40,7 @@ npm run build && npm run start
 ## Deploy to Vercel
 1. Push this `webui/` folder to a Git repo (or `vercel` CLI from here).
 2. On vercel.com → New Project → import the repo → **Root Directory = `webui`**.
-3. Framework preset auto-detects **Next.js**. Deploy. Done — it's fully static +
+3. Framework preset auto-detects **Next.js**. Deploy. Done - it's fully static +
    client-side; the ~80 MB model is fetched once from the HuggingFace CDN in the
    browser and cached.
 

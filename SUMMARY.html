@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Voice Cloning in Kokoro-82M — Research Summary</title>
+<title>Voice Cloning in Kokoro-82M - Research Summary</title>
 <style>
   :root{
     --bg:#0b0e14; --panel:#131824; --panel2:#1a2130; --ink:#e8edf6; --muted:#9aa7bd;
@@ -66,7 +66,7 @@
   <header class="hero">
     <span class="tag">Kokoro-82M · Voice Cloning · Frozen Model, Searched Style Space</span>
     <h1>Finding the voice tensor that sounds like the target
-      <span class="sub">No training, no gradients. Just a designed fitness function and a structured search over a 256-dim style vector — beating the best stock voice by <strong>+16.8%</strong> on held-out sentences.</span>
+      <span class="sub">No training, no gradients. Just a designed fitness function and a structured search over a 256-dim style vector - beating the best stock voice by <strong>+16.8%</strong> on held-out sentences.</span>
     </h1>
   </header>
 
@@ -80,7 +80,7 @@
   <h2>The problem, precisely</h2>
   <p>Kokoro-82M is a <strong>frozen</strong>, CPU-real-time TTS model. Every voice it speaks in is just a
   <code>[510, 1, 256]</code> style tensor handed to the model at synthesis. Given 8 reference clips of a target
-  speaker — a <strong>female, Indian/Hindi-accented English</strong> voice — the task is to produce a
+  speaker - a <strong>female, Indian/Hindi-accented English</strong> voice - the task is to produce a
   <code>voice.pt</code> of that exact shape so Kokoro <em>speaking with it</em> sounds like the target.
   Scoring is hidden: <strong>Resemblyzer cosine</strong> to held-out target clips (headline), gated by an
   <strong>ASR word-error-rate ≤ 25%</strong>. The baseline to beat is the best single stock voice.</p>
@@ -102,37 +102,37 @@
       <div class="accentbar"></div>
       <h3>A sentence uses exactly one row</h3>
       <p><code>pipeline.py</code> indexes the pack by phoneme count: <code>pack[len(ps)-1]</code>. The naive
-      skeleton perturbs all 510 rows with independent noise — so a gain on the sentence you tested
+      skeleton perturbs all 510 rows with independent noise - so a gain on the sentence you tested
       <strong>evaporates</strong> on an unseen-length sentence that lands on a different row. We instead apply
       <strong>one coherent delta across all rows</strong> and evaluate on <strong>varied lengths</strong>, so the
       improvement generalizes.</p>
     </div>
   </div>
 
-  <h2>Fitness — the part that can't be gamed</h2>
+  <h2>Fitness - the part that can't be gamed</h2>
   <p>The brief warns: a fitness that maximizes <em>only</em> similarity drifts into raspy audio the embedding
   loves and ears hate. Ours (Resemblyzer + hand-written DSP, <strong>no ASR</strong>) is built to refuse that trade:</p>
   <div class="formula">score = mean(cos→target) &minus; 0.6·std(cos→target) + 0.15·self_consistency
         &minus; naturalness_penalty &minus; 0.01·‖c‖²</div>
   <ul class="tight">
-    <li><strong>mean &minus; 0.6·std</strong> across 3 varied-length sentences — must match on <em>every</em> length, not one.</li>
-    <li><strong>self_consistency</strong> — the candidate's own embeddings across its sentences must agree (degraded audio has an unstable identity).</li>
-    <li><strong>naturalness_penalty</strong> — spectral flatness &amp; high-frequency energy (raspiness), clipping, and seconds-per-character duration (dropped/mangled words). This is the anti-gaming term.</li>
-    <li><strong>‖c‖²</strong> — keeps the candidate on the manifold of real voices, so the ASR gate stays safe.</li>
+    <li><strong>mean &minus; 0.6·std</strong> across 3 varied-length sentences - must match on <em>every</em> length, not one.</li>
+    <li><strong>self_consistency</strong> - the candidate's own embeddings across its sentences must agree (degraded audio has an unstable identity).</li>
+    <li><strong>naturalness_penalty</strong> - spectral flatness &amp; high-frequency energy (raspiness), clipping, and seconds-per-character duration (dropped/mangled words). This is the anti-gaming term.</li>
+    <li><strong>‖c‖²</strong> - keeps the candidate on the manifold of real voices, so the ASR gate stays safe.</li>
   </ul>
   <p class="muted">Evidence it works: in the Stage-A ranking, <code>zm_yunxia</code> scored #2 on raw cosine but
-  carried a high naturalness penalty (0.26) — exactly the "embedding likes it, ears don't" trap. The blend search
+  carried a high naturalness penalty (0.26) - exactly the "embedding likes it, ears don't" trap. The blend search
   drove its weight to zero on its own.</p>
 
   <h2>The search, in three stages</h2>
   <div class="card">
     <div class="step"><div class="num">A</div><div><strong>Rank the 54 stock voices.</strong> Best single = <code>hf_beta</code> (Hindi female), the baseline. Confirms the target's gender &amp; accent and caches every embedding.</div></div>
-    <div class="step"><div class="num">B</div><div><strong>Convex-blend search (CMA-ES over simplex weights).</strong> Blends of real voices stay on the manifold ⇒ intelligible for free. Found <span class="pill">if_sara 0.54</span><span class="pill">hf_beta 0.29</span><span class="pill">hm_omega 0.13</span> — borrowing the clean Italian-female's clarity while keeping the Hindi-female identity.</div></div>
-    <div class="step"><div class="num">C</div><div><strong>Structured timbre refinement (CMA-ES in a PCA subspace).</strong> Shift the timbre half of all rows by one delta drawn from a whitened PCA of the stock voices' timbre halves — low-dim, on-manifold, <em>extrapolating past the convex hull</em> toward the target. Prosody anchored; seeded so it can never regress below the blend.</div></div>
+    <div class="step"><div class="num">B</div><div><strong>Convex-blend search (CMA-ES over simplex weights).</strong> Blends of real voices stay on the manifold ⇒ intelligible for free. Found <span class="pill">if_sara 0.54</span><span class="pill">hf_beta 0.29</span><span class="pill">hm_omega 0.13</span> - borrowing the clean Italian-female's clarity while keeping the Hindi-female identity.</div></div>
+    <div class="step"><div class="num">C</div><div><strong>Structured timbre refinement (CMA-ES in a PCA subspace).</strong> Shift the timbre half of all rows by one delta drawn from a whitened PCA of the stock voices' timbre halves - low-dim, on-manifold, <em>extrapolating past the convex hull</em> toward the target. Prosody anchored; seeded so it can never regress below the blend.</div></div>
   </div>
 
   <h2>Results</h2>
-  <h3>Held-out sentences (never used in the search — the graders' protocol)</h3>
+  <h3>Held-out sentences (never used in the search - the graders' protocol)</h3>
   <div style="margin:14px 0">
     <div class="barrow"><div class="lab">baseline <span class="mono">hf_beta</span></div><div class="bar base" style="width:86%">0.597</div></div>
     <div class="barrow"><div class="lab">Stage-C voice.pt</div><div class="bar" style="width:96%">0.673</div></div>
@@ -142,7 +142,7 @@
   <table>
     <thead><tr><th>Voice</th><th>Held-out sim (mean)</th><th>Worst sentence</th><th>Naturalness</th></tr></thead>
     <tbody>
-      <tr><td>baseline <span class="mono">hf_beta</span></td><td>0.597</td><td>0.567</td><td>—</td></tr>
+      <tr><td>baseline <span class="mono">hf_beta</span></td><td>0.597</td><td>0.567</td><td>-</td></tr>
       <tr class="final"><td>FINAL <span class="mono">voice.pt</span></td><td>0.698 &nbsp;<span style="color:var(--good)">(+16.8%)</span></td><td>0.672 &nbsp;<span style="color:var(--good)">(+0.105)</span></td><td>clip 0 · flat 0.12–0.16 · natural pace</td></tr>
     </tbody>
   </table>
@@ -151,9 +151,9 @@
   intelligible, so the WER gate is comfortably met.</p>
 
   <h2>Why we (deliberately) plateaued here</h2>
-  <p>On the search set we reached ~0.73; held-out settles at ~0.70 and further search stopped moving — a research-driven free-delta polish accepted zero moves, independently confirming we sit at the realistic manifold edge.
+  <p>On the search set we reached ~0.73; held-out settles at ~0.70 and further search stopped moving - a research-driven free-delta polish accepted zero moves, independently confirming we sit at the realistic manifold edge.
   This is a <strong>representational ceiling, not a search-budget ceiling.</strong> Kokoro's speaker space is
-  spanned by 54 real voices and Resemblyzer perceives a fixed <em>timbre</em> — but a speaker's identity also lives
+  spanned by 54 real voices and Resemblyzer perceives a fixed <em>timbre</em> - but a speaker's identity also lives
   in <strong>prosody, rhythm and Indian-English micro-articulation</strong> that reside in the anchored prosody half
   and in the frozen acoustic model itself. A single 256-vector driving a frozen model cannot render those without
   breaking words, and our naturalness + manifold terms correctly <em>refuse</em> to trade intelligibility for the

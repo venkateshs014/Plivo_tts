@@ -15,8 +15,8 @@ export function ABListen() {
           title={<>Hear the difference</>}
           sub={
             <>
-              First, the real target speaker. Then the same held-out sentence — never used during the
-              search — spoken by the best stock voice versus our clone, each with its verified Resemblyzer
+              First, the real target speaker. Then the same held-out sentence - never used during the
+              search - spoken by the best stock voice versus our clone, each with its verified Resemblyzer
               cosine to the target. Higher is closer.
             </>
           }
@@ -27,7 +27,7 @@ export function ABListen() {
           <div className="glass rounded-3xl p-5 sm:p-6">
             <div className="flex items-center gap-2 mb-4">
               <span className="h-2 w-2 rounded-full bg-mint animate-pulseGlow" />
-              <h3 className="font-semibold text-ink">The target speaker — real recordings</h3>
+              <h3 className="font-semibold text-ink">The target speaker - real recordings</h3>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {m.reference_clips.slice(0, 3).map((c, i) => (

@@ -51,7 +51,7 @@ export function LiveStudio() {
       if (voice === "clone" && demo) {
         setResult({ url: `/${demo.file}`, samples: new Float32Array(), sr: 24000 });
         setState("ready");
-        setErr("Live WASM synthesis unavailable here — playing the pre-rendered clone instead.");
+        setErr("Live WASM synthesis unavailable here - playing the pre-rendered clone instead.");
       } else {
         setErr(e?.message || "Generation failed.");
         setState("error");
@@ -69,7 +69,7 @@ export function LiveStudio() {
           title={<>The Voice Studio</>}
           sub={
             <>
-              Kokoro-82M is compiled to WebAssembly and runs client-side — no server, no upload. We inject
+              Kokoro-82M is compiled to WebAssembly and runs client-side - no server, no upload. We inject
               our searched <span className="text-ink font-mono text-sm">[510×256]</span> style tensor as the
               voice. Type anything and hear the cloned speaker. First run downloads the ~86M-param model
               once (~80&nbsp;MB), then it&apos;s instant.
@@ -152,7 +152,7 @@ export function LiveStudio() {
                   emphasis
                 />
                 <p className="mt-3 text-xs text-muted">
-                  Note: live-typed audio is played, not scored — Resemblyzer (the similarity model) has no
+                  Note: live-typed audio is played, not scored - Resemblyzer (the similarity model) has no
                   in-browser build, so we never show a fabricated number here. The verified similarity
                   metrics live in the sections below.
                 </p>

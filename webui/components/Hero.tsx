@@ -26,7 +26,7 @@ export function Hero() {
           <p className="mt-6 max-w-2xl text-base sm:text-lg text-muted leading-relaxed">
             No training. No gradients. Every Kokoro voice is just a{" "}
             <span className="text-ink font-medium">256-dim style tensor</span>. We designed a fitness
-            function and searched that space until the model sounds like a target speaker — beating the
+            function and searched that space until the model sounds like a target speaker - beating the
             best stock voice by{" "}
             <span className="text-ink font-semibold">+{m.improvement_pct}%</span>. Type a sentence below and
             hear it, live, entirely in your browser.

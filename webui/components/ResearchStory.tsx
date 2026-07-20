@@ -59,7 +59,7 @@ function RankingBars() {
       })}
       <p className="pt-2 text-sm text-muted">
         <span className="text-[#ff8a8a] font-medium">zm_yunxia</span> ranks #2 on raw cosine but is
-        degraded (high naturalness penalty) — the classic &ldquo;embedding likes what ears reject&rdquo; trap.
+        degraded (high naturalness penalty) - the classic &ldquo;embedding likes what ears reject&rdquo; trap.
         Our robust fitness drove its weight to zero on its own.
       </p>
     </div>
@@ -91,7 +91,7 @@ function SplitViz() {
       <p className="mt-4 text-sm text-muted">
         Verified in Kokoro&apos;s source (<span className="font-mono text-xs">model.py</span>): the style
         vector splits in half. We move only the timbre half for speaker similarity and keep the prosody half
-        fixed — so words stay intelligible and the WER gate is never at risk. One coherent delta is applied
+        fixed - so words stay intelligible and the WER gate is never at risk. One coherent delta is applied
         across all 510 rows, so the gain survives on unseen sentence lengths.
       </p>
     </div>
@@ -174,7 +174,7 @@ function Convergence() {
       <p className="mt-2 text-sm text-muted">
         Fitness over CMA-ES generations while searching a whitened PCA subspace of the timbre half
         ({(m.pca_cumvar * 100).toFixed(0)}% variance, seeded so it can never regress below the blend). It
-        walks a modest distance along real voice-variation axes — extrapolating past the convex hull toward
+        walks a modest distance along real voice-variation axes - extrapolating past the convex hull toward
         the target.
       </p>
     </div>
@@ -215,11 +215,11 @@ function Ceiling() {
         Why we plateau: the real target clips only score{" "}
         <span className="text-ink font-mono text-xs">{m.ceiling.self_sim_mean}</span> to their own mean, and
         same-speaker pairs bottom out near{" "}
-        <span className="text-ink font-mono text-xs">{m.ceiling.intra_pairwise_min}</span> — that&apos;s
+        <span className="text-ink font-mono text-xs">{m.ceiling.intra_pairwise_min}</span> - that&apos;s
         Resemblyzer&apos;s own noise floor. We reached{" "}
         <span className="text-mint font-mono text-xs">{m.final.heldout_sim}</span> without breaking words. The
         remaining gap is identity carried by prosody &amp; accent that a single style vector, driving a frozen
-        model, cannot render without hurting intelligibility — a representational ceiling, not a search-budget one.
+        model, cannot render without hurting intelligibility - a representational ceiling, not a search-budget one.
       </p>
     </div>
   );
@@ -232,7 +232,7 @@ export function ResearchStory() {
         <SectionHeading
           kicker="The research · reproducible"
           title={<>How the voice was found</>}
-          sub="No training, no gradients. A ranking, a blend search, and a structured search over the style tensor — every choice grounded in the model's internals and guarded by a fitness function that can't be gamed."
+          sub="No training, no gradients. A ranking, a blend search, and a structured search over the style tensor - every choice grounded in the model's internals and guarded by a fitness function that can't be gamed."
         />
         <div className="mt-10 grid gap-4">
           <Card step="A" title="Rank 54 stock voices → the baseline">
@@ -247,7 +247,7 @@ export function ResearchStory() {
           <Card step="C" title="Structured timbre search (CMA-ES in a PCA subspace)">
             <Convergence />
           </Card>
-          <Card step="✓" title="Verified on held-out sentences — and why it plateaus">
+          <Card step="✓" title="Verified on held-out sentences - and why it plateaus">
             <Ceiling />
           </Card>
         </div>
